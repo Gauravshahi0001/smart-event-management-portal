@@ -31,8 +31,7 @@ pipeline {
                 sh 'docker build -t $IMAGE_NAME:$IMAGE_TAG .'
             }
         }
-
- stage('Push Docker Image') {
+stage('Push Docker Image') {
     steps {
         withCredentials([
             usernamePassword(
@@ -42,11 +41,17 @@ pipeline {
             )
         ]) {
             sh '''
-                printf "%s" "$DOCKER_PASS" | docker login \
-                  --username "$DOCKER_USER" \
-                  --password-stdin
+                echo "=== Docker Credential Debug ==="
+                echo "Username: $DOCKER_USER"
+                echo "Password length: ${#DOCKER_PASS}"
 
-                docker push "$IMAGE_NAME:$IMAGE_TAG"
+                docker logout || true
+
+                printf "%s" "$DOCKER_PASS" | docker login \
+                    --username "$DOCKER_USER" \
+                    --password-stdin
+
+                docker push $IMAGE_NAME:$IMAGE_TAG
             '''
         }
     }
